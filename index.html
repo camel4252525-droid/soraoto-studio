@@ -16,7 +16,7 @@
 #barGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:154px;overflow:auto;padding:4px;margin:8px -4px}
 #barGrid button{min-height:44px;padding:6px}#barGrid button[aria-current="true"]{background:#4f46e5;border-color:#4f46e5;color:white}
 #playbackOptions label{margin:0}#playbackOptions input[type=number]{width:72px}
-#playHint{margin:5px 0}#position{font-variant-numeric:tabular-nums}</style></head><body><main><h1>🎵 soraoto Music Studio</h1><p class="muted">Ver.6.6 PWA · Google Drive 共通試聴室</p><section><h2>保存済み楽曲</h2><details id="setup"><summary>初回接続設定</summary><label>Google OAuth クライアント ID<input id="client" style="width:100%" placeholder="…apps.googleusercontent.com"></label><p class="muted">パスワード不要。Googleの認証画面で許可してください。</p></details><button id="logout">ログアウト</button><button id="refresh">接続・一覧を更新</button><select id="tracks" hidden aria-hidden="true"><option value="">楽曲を選択</option></select><details id="trackPicker"><summary id="trackPickerSummary">曲を選ぶ</summary><div id="trackGroups" aria-label="曲ごとの楽曲一覧"><p class="muted pickerHint">「接続・一覧を更新」で曲を表示します。</p></div></details><p id="status" role="status">接続準備中</p><p class="saveReceipt muted" data-save-result hidden></p></section><section><h2 id="title">楽曲未選択</h2><canvas id="roll" width="720" height="180"></canvas><p id="position">1小節 1拍</p><div class="row"><button class="primary" id="play" type="button" disabled>▶ 最初から再生</button><label><input type="checkbox" id="loop">ループ</label></div>
+#playHint{margin:5px 0}#position{font-variant-numeric:tabular-nums}</style></head><body><main><h1>🎵 soraoto Music Studio</h1><p class="muted">Ver.6.7 PWA · Google Drive 共通試聴室</p><section><h2>保存済み楽曲</h2><details id="setup"><summary>初回接続設定</summary><label>Google OAuth クライアント ID<input id="client" style="width:100%" placeholder="…apps.googleusercontent.com"></label><p class="muted">パスワード不要。Googleの認証画面で許可してください。</p></details><button id="logout">ログアウト</button><button id="refresh">接続・一覧を更新</button><select id="tracks" hidden aria-hidden="true"><option value="">楽曲を選択</option></select><details id="trackPicker"><summary id="trackPickerSummary">曲を選ぶ</summary><div id="trackGroups" aria-label="曲ごとの楽曲一覧"><p class="muted pickerHint">「接続・一覧を更新」で曲を表示します。</p></div></details><p id="status" role="status">接続準備中</p><p class="saveReceipt muted" data-save-result hidden></p></section><section><h2 id="title">楽曲未選択</h2><canvas id="roll" width="720" height="180"></canvas><p id="position">1小節 1拍</p><div class="row"><button class="primary" id="play" type="button" disabled>▶ 最初から再生</button><label><input type="checkbox" id="loop">ループ</label></div>
 <div class="row" id="playbackOptions">
 <label>小節タップ時 <select id="playMode"><option value="continue">ここから曲の最後まで</option><option value="single">この1小節だけ</option></select></label>
 <label><input type="checkbox" id="follow" checked>再生位置を追う</label>
@@ -610,7 +610,36 @@ function olderSongName(r){
   const parts=t.match(/^(.+?)[\s　·｜|]+(?:rev(?:ision)?[. _-]*\d|[abjc]\d{2}(?=[\s　·｜|_-]|$)|v\d+(?:[._]\d+)?(?=[\s　·｜|_-]|$))/i);
   return parts?parts[1].trim():t;
 }
+function displayFamilyTitle(r){
+  return String(r.title||r.name||'曲名未設定').normalize('NFC').trim()
+    .replace(/\.json$/i,'')
+    .replace(/\s+·\s+\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:\.\d{3})?$/,'').trim();
+}
+function japaneseVersionStem(title){
+  const m=title.match(/^(.+?)[\s　_・·｜|:：\-－–—]*(?:試作版|試作|完全版|完成版|冒頭版|冒頭|イントロ版|短縮版|フル尺版|フル尺|比較版|試聴版|デモ版|初稿|改訂版)$/u);
+  return m?m[1].trim():'';
+}
+function trackDisplayFamilies(rows){
+  const labels=new Map(), known=new Set(), candidates=new Map();
+  for(const r of rows){
+    const name=(folderByFile.get(r.id)||olderSongName({...r,title:displayFamilyTitle(r)})).normalize('NFC').trim();
+    labels.set(r.id,name);known.add(name);
+    const stem=japaneseVersionStem(name);
+    if(!stem)continue;
+    if(!candidates.has(stem))candidates.set(stem,new Set());
+    candidates.get(stem).add(name);
+  }
+  const stems=new Set([...candidates].filter(([stem,names])=>known.has(stem)||names.size>=2).map(([stem])=>stem));
+  return new Map([...labels].map(([id,name])=>{
+    const stem=japaneseVersionStem(name);
+    return [id,stems.has(stem)?{name:stem,aliased:true}:{name,aliased:false}];
+  }));
+}
 function variantName(r,g){
+  if(g.aliasIds.has(r.id)){
+    const title=displayFamilyTitle(r), version=String(r.version||'').trim();
+    return version&&restMissing(title,version)?title+' · '+version:title;
+  }
   const title=String(r.title||r.name||'曲名未設定').trim(),version=String(r.version||'').trim();
   let text=title;
   if(title.startsWith(g.name)){
@@ -669,9 +698,9 @@ function buildTrackGroups(rows){
   const sameIds=new Set(rows.map(r=>r.id));for(const id of trackDecisions.keys())if(!sameIds.has(id))trackDecisions.delete(id);
   const previous=openGroupKey;
   groupsByKey=new Map();groupForTrack=new Map();
-  const out=document.createDocumentFragment();
+  const out=document.createDocumentFragment(), families=trackDisplayFamilies(rows);
   for(const r of rows){
-    const folder=folderByFile.get(r.id), name=folder||olderSongName(r),key=name.normalize('NFC');
+    const {name,aliased}=families.get(r.id),key=name;
     let g=groupsByKey.get(key);
     if(!g){
       const detail=document.createElement('details');detail.className='songGroup';detail.setAttribute('name','song-groups');
@@ -679,7 +708,7 @@ function buildTrackGroups(rows){
       label.textContent=name;summary.append(label,count);
       const list=document.createElement('div');list.className='songVersions';
       detail.append(summary,list);out.append(detail);
-      g={key,name,details:detail,list,count,rows:[],checking:false,checked:false};groupsByKey.set(key,g);
+      g={key,name,details:detail,list,count,rows:[],aliasIds:new Set(),checking:false,checked:false};groupsByKey.set(key,g);
       detail.ontoggle=()=>{
         if(!detail.open){if(openGroupKey===key)openGroupKey=null;return}
         openGroupKey=key;
@@ -687,7 +716,7 @@ function buildTrackGroups(rows){
         discoverDecisions(g);
       };
     }
-    g.rows.push(r);groupForTrack.set(r.id,g);
+    g.rows.push(r);if(aliased)g.aliasIds.add(r.id);groupForTrack.set(r.id,g);
   }
   const container=$('trackGroups');container.replaceChildren(out);
   if(!rows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='保存済みの曲はありません。';container.append(empty)}
