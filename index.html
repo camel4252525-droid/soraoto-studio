@@ -1,9 +1,16 @@
 <!DOCTYPE html><html lang="ja"><head><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5146e5"><link rel="apple-touch-icon" href="icon.svg"><meta charset="utf-8"><title>soraoto Music Studio</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-*{box-sizing:border-box}body{background:#f4f5f8;color:#202536;font:15px system-ui,sans-serif;margin:0;padding:16px}main{max-width:560px;margin:auto}section{background:white;border:1px solid #e6e9f2;border-radius:20px;padding:16px;margin:12px 0}h1{font-size:21px}h2{font-size:15px}button,input,select,textarea{font:inherit;border:1px solid #dce0eb;border-radius:10px;padding:10px;background:white;color:inherit}button{cursor:pointer}button.primary{background:#4f46e5;color:white}button:disabled{opacity:.5}select,textarea{width:100%}textarea{min-height:100px}#bpm{width:85px;text-align:center}canvas{width:100%;height:150px;background:#171d2b;border-radius:12px} .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.muted{color:#657087;font-size:13px}label{display:block;margin:8px 0}#status{white-space:pre-wrap;overflow-wrap:anywhere}button.on{background:#e0e7ff;border-color:#6366f1}@media(max-width:700px){body{padding:10px 10px 82px;font-size:16px}main{max-width:none}section{padding:14px;margin:10px 0}button,input,select,textarea{min-height:44px;font-size:16px}input[type=checkbox]{min-height:0}#play{min-width:110px;min-height:54px}#bpm{width:70px}canvas{height:180px}#parts .row>*{min-width:0!important;overflow-wrap:anywhere}#nav{display:flex!important;position:fixed;bottom:0;left:0;right:0;background:white;z-index:10;padding:8px;gap:5px;justify-content:space-around}#nav button{flex:1;padding:8px 2px;font-size:13px}}#nav{display:none}#key{max-width:100%}.saveReceipt{overflow-wrap:anywhere;line-height:1.6}.saveReceipt a{color:#4338ca;font-weight:650}.folderName{width:100%;max-width:100%}
+*{box-sizing:border-box}body{background:#f4f5f8;color:#202536;font:15px system-ui,sans-serif;margin:0;padding:16px}main{max-width:560px;margin:auto}section{background:white;border:1px solid #e6e9f2;border-radius:20px;padding:16px;margin:12px 0}h1{font-size:21px}h2{font-size:15px}button,input,select,textarea{font:inherit;border:1px solid #dce0eb;border-radius:10px;padding:10px;background:white;color:inherit}button{cursor:pointer}button.primary{background:#4f46e5;color:white}button:disabled{opacity:.5}select,textarea{width:100%}textarea{min-height:100px}#bpm{width:85px;text-align:center}canvas{width:100%;height:150px;background:#171d2b;border-radius:12px} .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.muted{color:#657087;font-size:13px}label{display:block;margin:8px 0}#status{white-space:pre-wrap;overflow-wrap:anywhere}button.on{background:#e0e7ff;border-color:#6366f1}@media(max-width:700px){body{padding:10px 10px 82px;font-size:16px}main{max-width:none}section{padding:14px;margin:10px 0}button,input,select,textarea{min-height:44px;font-size:16px}input[type=checkbox]{min-height:0}#play{min-width:110px;min-height:54px}#bpm{width:70px}canvas{height:180px}#parts .row>*{min-width:0!important;overflow-wrap:anywhere}#nav{display:flex!important;position:fixed;bottom:0;left:0;right:0;background:white;z-index:10;padding:8px;gap:5px;justify-content:space-around}#nav button{flex:1;padding:8px 2px;font-size:13px}}#nav{display:none}#key{max-width:100%}
+.songGroup{margin:8px 0;border:1px solid #e6e9f2;border-radius:12px;background:#f8f9ff;overflow:hidden}
+.songGroup summary{cursor:pointer;padding:12px;min-height:44px;font-weight:650;overflow-wrap:anywhere}
+.songGroup summary small{display:inline-block;margin-inline-start:8px;color:#657087;font-weight:500}
+.songVersions{padding:0 8px 8px;display:grid;gap:5px}
+.songVersions button{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;min-height:44px;flex-wrap:wrap;text-align:left;overflow-wrap:anywhere}
+.songVersions button small{color:#657087}.songVersions [aria-current="true"]{background:#e0e7ff;border-color:#6366f1}
+#tracks[hidden]{display:none}.saveReceipt{overflow-wrap:anywhere;line-height:1.6}.saveReceipt a{color:#4338ca;font-weight:650}.folderName{width:100%;max-width:100%}
 #barGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:154px;overflow:auto;padding:4px;margin:8px -4px}
 #barGrid button{min-height:44px;padding:6px}#barGrid button[aria-current="true"]{background:#4f46e5;border-color:#4f46e5;color:white}
 #playbackOptions label{margin:0}#playbackOptions input[type=number]{width:72px}
-#playHint{margin:5px 0}#position{font-variant-numeric:tabular-nums}</style></head><body><main><h1>🎵 soraoto Music Studio</h1><p class="muted">Ver.6.4 PWA · Google Drive 共通試聴室</p><section><h2>保存済み楽曲</h2><details id="setup"><summary>初回接続設定</summary><label>Google OAuth クライアント ID<input id="client" style="width:100%" placeholder="…apps.googleusercontent.com"></label><p class="muted">パスワード不要。Googleの認証画面で許可してください。</p></details><button id="logout">ログアウト</button><button id="refresh">接続・一覧を更新</button><select id="tracks"><option value="">楽曲を選択</option></select><p id="status" role="status">接続準備中</p><p class="saveReceipt muted" data-save-result hidden></p></section><section><h2 id="title">楽曲未選択</h2><canvas id="roll" width="720" height="180"></canvas><p id="position">1小節 1拍</p><div class="row"><button class="primary" id="play" type="button" disabled>▶ 最初から再生</button><label><input type="checkbox" id="loop">ループ</label></div>
+#playHint{margin:5px 0}#position{font-variant-numeric:tabular-nums}</style></head><body><main><h1>🎵 soraoto Music Studio</h1><p class="muted">Ver.6.5 PWA · Google Drive 共通試聴室</p><section><h2>保存済み楽曲</h2><details id="setup"><summary>初回接続設定</summary><label>Google OAuth クライアント ID<input id="client" style="width:100%" placeholder="…apps.googleusercontent.com"></label><p class="muted">パスワード不要。Googleの認証画面で許可してください。</p></details><button id="logout">ログアウト</button><button id="refresh">接続・一覧を更新</button><select id="tracks" hidden aria-hidden="true"><option value="">楽曲を選択</option></select><div id="trackGroups" aria-label="曲ごとの楽曲一覧"></div><p id="status" role="status">接続準備中</p><p class="saveReceipt muted" data-save-result hidden></p></section><section><h2 id="title">楽曲未選択</h2><canvas id="roll" width="720" height="180"></canvas><p id="position">1小節 1拍</p><div class="row"><button class="primary" id="play" type="button" disabled>▶ 最初から再生</button><label><input type="checkbox" id="loop">ループ</label></div>
 <div class="row" id="playbackOptions">
 <label>小節タップ時 <select id="playMode"><option value="continue">ここから曲の最後まで</option><option value="single">この1小節だけ</option></select></label>
 <label><input type="checkbox" id="follow" checked>再生位置を追う</label>
@@ -590,7 +597,119 @@ $('playRange').onclick=()=>{
 };
 function buildParts(o){$('parts').replaceChildren();$('instrumentDetails').open=false;keys.forEach((k,i)=>{let row=document.createElement('div');row.className='row';let b=document.createElement('button');b.textContent=k;b.className='on';b.style.flex='1';b.onclick=()=>{enabled[i]=!enabled[i];b.classList.toggle('on',enabled[i]);draw()};let sel=document.createElement('select');sel.id='inst'+i;sel.style.flex='1';sel.style.minWidth='130px';for(const [id,label] of Object.entries(instrumentLabels))sel.add(new Option(label,id));sel.value=(o.preview_sound_version===5?o.preview_instruments?.[i]:null)||defaults[i];if(!sel.value)sel.value=defaults[i];sel.onchange=updateInstrumentSummary;row.append(b,sel);$('parts').append(row)});updateInstrumentSummary()}
 $('autoInst').onclick=()=>{keys.forEach((_,i)=>{$('inst'+i).value=defaults[i]});updateInstrumentSummary()};$('allParts').onclick=()=>{enabled=keys.map(()=>true);$('parts').querySelectorAll('button').forEach(b=>b.classList.add('on'));draw()};document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('bpm').value=Math.max(20,Math.min(400,tempo()+Number(b.dataset.d)));draw()});$('reset').onclick=()=>{if(raw){$('bpm').value=tempoMap()[0][1];draw()}};
-async function refresh(){const rows=await rpc('listTracks');$('tracks').replaceChildren(new Option('楽曲を選択',''));for(const r of rows)$('tracks').add(new Option((r.title||r.name)+(r.version?' · '+r.version:'')+(r.bpm?' · '+r.bpm+' BPM':''),r.id));status(`${rows.length}件のJSONを取得`)}async function connect(){try{if(token&&Date.now()<expires){await refresh();return}const id=$('client').value.trim();if(!id.endsWith('.apps.googleusercontent.com'))throw Error('初回接続設定にOAuthクライアントIDを入力してください');try{localStorage.setItem(storageKey,id)}catch(_){}if(!window.google?.accounts?.oauth2)throw Error('Google認証を読み込めません。オンラインで再読み込みしてください');const c=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive',callback:async r=>{if(r.error){err(r.error);return}token=r.access_token;expires=Date.now()+Number(r.expires_in)*1000-30000;try{await refresh();$('setup').open=false}catch(e){err(e)}},error_callback:err});c.requestAccessToken({prompt:''})}catch(e){err(e)}}$('refresh').onclick=connect;$('logout').onclick=()=>{if(token&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(token,()=>{});token='';expires=0;ROOT=null;folderByFile.clear();setSongFolderOptions([]);$('saveFolder').value=$('importFolder').value='';showSaveResult();stop();raw=null;notes=[];bars=1;sec=[0,4];beat=0;buildBars();$('tracks').replaceChildren(new Option('楽曲を選択',''));draw();status('ログアウトしました')};$('tracks').onchange=async()=>{try{if(!$('tracks').value)return;const id=$('tracks').value;load(await rpc('loadTrack',id),id);status('読み込み完了')}catch(e){err(e)}};
+let groupsByKey=new Map(),groupForTrack=new Map(),trackDecisions=new Map(),selectionRun=0,openGroupKey=null;
+function olderSongName(r){
+  let t=String(r.title||r.name||'曲名未設定').trim();
+  if(/\.json$/i.test(t))return t;
+  const parts=t.match(/^(.+?)[\s　·｜|]+(?:rev(?:ision)?[. _-]*\d|[abjc]\d{2}(?=[\s　·｜|_-]|$)|v\d+(?:[._]\d+)?(?=[\s　·｜|_-]|$))/i);
+  return parts?parts[1].trim():t;
+}
+function variantName(r,g){
+  const title=String(r.title||r.name||'曲名未設定').trim(),version=String(r.version||'').trim();
+  let text=title;
+  if(title.startsWith(g.name)){
+    const rest=title.slice(g.name.length).replace(/^[\s　·｜|:：-]+/,'');
+    text=rest||version||'曲名と同じ版';
+  }
+  if(version&&restMissing(text,version))text+=' · '+version;
+  return text;
+}
+function restMissing(text,version){return !text.toLowerCase().includes(version.toLowerCase())}
+function syncTrackSelection(reveal=false){
+  const id=$('tracks').value;
+  for(const button of $('trackGroups').querySelectorAll('[data-track-id]')){
+    if(button.dataset.trackId===id)button.setAttribute('aria-current','true');
+    else button.removeAttribute('aria-current');
+  }
+  if(reveal&&id){const group=groupForTrack.get(id);if(group){openGroupKey=group.key;group.details.open=true;}}
+}
+function paintVariants(group){
+  const rank=id=>({採用:0,暫定採用:1}[trackDecisions.get(id)])??2;
+  const ordered=[...group.rows].sort((a,b)=>rank(a.id)-rank(b.id)||String(b.modifiedTime||'').localeCompare(String(a.modifiedTime||'')));
+  const fragment=document.createDocumentFragment();
+  for(const r of ordered){
+    const b=document.createElement('button');b.type='button';b.dataset.trackId=r.id;
+    const label=document.createElement('span');label.textContent=variantName(r,group);
+    b.append(label);
+    const same=group.rows.some(other=>other.id!==r.id&&variantName(other,group)===label.textContent);
+    const date=same&&r.modifiedTime?new Date(r.modifiedTime):null;
+    const stamp=date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Tokyo'}).format(date):'';
+    const badge=[trackDecisions.get(r.id),r.bpm?r.bpm+' BPM':'',stamp].filter(Boolean).join(' · ');
+    if(badge){const meta=document.createElement('small');meta.textContent=badge;b.append(meta)}
+    b.onclick=()=>{$('tracks').value=r.id;syncTrackSelection();openTrack(r.id,true)};
+    fragment.append(b);
+  }
+  const focused=document.activeElement?.dataset?.trackId;
+  group.list.replaceChildren(fragment);syncTrackSelection();
+  if(focused)[...group.list.children].find(x=>x.dataset.trackId===focused)?.focus({preventScroll:true});
+}
+async function discoverDecisions(group){
+  if(group.checking||group.checked)return;
+  group.checking=true;
+  const rows=group.rows.filter(r=>!trackDecisions.has(r.id));let i=0;
+  try{await Promise.all(Array.from({length:Math.min(4,rows.length)},async()=>{
+    while(group.details.isConnected&&group.details.open&&i<rows.length){
+      const r=rows[i++];try{
+        const score=await rpc('loadTrack',r.id);
+        const d=score.evaluation?.decision;
+        if(group.details.isConnected)trackDecisions.set(r.id,['採用','暫定採用','不採用'].includes(d)?d:null);
+      }catch(_){}
+    }
+  }));
+  if(group.details.isConnected){group.checked=group.rows.every(r=>trackDecisions.has(r.id));paintVariants(group)}
+  }finally{group.checking=false}
+}
+function buildTrackGroups(rows){
+  const sameIds=new Set(rows.map(r=>r.id));for(const id of trackDecisions.keys())if(!sameIds.has(id))trackDecisions.delete(id);
+  const previous=openGroupKey;
+  groupsByKey=new Map();groupForTrack=new Map();
+  const out=document.createDocumentFragment();
+  for(const r of rows){
+    const folder=folderByFile.get(r.id), name=folder||olderSongName(r),key=name.normalize('NFC');
+    let g=groupsByKey.get(key);
+    if(!g){
+      const detail=document.createElement('details');detail.className='songGroup';detail.setAttribute('name','song-groups');
+      const summary=document.createElement('summary'), label=document.createElement('span'), count=document.createElement('small');
+      label.textContent=name;summary.append(label,count);
+      const list=document.createElement('div');list.className='songVersions';
+      detail.append(summary,list);out.append(detail);
+      g={key,name,details:detail,list,count,rows:[],checking:false,checked:false};groupsByKey.set(key,g);
+      detail.ontoggle=()=>{
+        if(!detail.open){if(openGroupKey===key)openGroupKey=null;return}
+        openGroupKey=key;
+        for(const other of groupsByKey.values())if(other!==g&&other.details.open)other.details.open=false;
+        discoverDecisions(g);
+      };
+    }
+    g.rows.push(r);groupForTrack.set(r.id,g);
+  }
+  const container=$('trackGroups');container.replaceChildren(out);
+  if(!rows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='保存済みの曲はありません。';container.append(empty)}
+  for(const g of groupsByKey.values()){g.count.textContent=g.rows.length+'バージョン';paintVariants(g);}
+  if(previous&&groupsByKey.has(previous)){openGroupKey=previous;groupsByKey.get(previous).details.open=true;}
+}
+function showPanel(index){
+  document.querySelectorAll("main>section").forEach((s,i)=>s.hidden=i!==index);
+  window.scrollTo(0,0);
+}
+async function openTrack(id,show){
+  if(!id)return;
+  const run=++selectionRun;
+  try{
+    const data=await rpc('loadTrack',id);
+    if(run!==selectionRun||$('tracks').value!==id)return;
+    load(data,id);status('読み込み完了');
+    if(show){if(innerWidth<=700)showPanel(1);else $('title').scrollIntoView({block:'nearest'});}
+  }catch(e){if(run===selectionRun)err(e)}
+}
+async function refresh(){
+  const selected=$('tracks').value,rows=await rpc('listTracks');
+  $('tracks').replaceChildren(new Option('楽曲を選択',''));
+  for(const r of rows)$('tracks').add(new Option(r.title||r.name,r.id));
+  if(rows.some(r=>r.id===selected))$('tracks').value=selected;
+  buildTrackGroups(rows);status(groupsByKey.size+'曲 · '+rows.length+'バージョン');
+}
+async function connect(){try{if(token&&Date.now()<expires){await refresh();return}const id=$('client').value.trim();if(!id.endsWith('.apps.googleusercontent.com'))throw Error('初回接続設定にOAuthクライアントIDを入力してください');try{localStorage.setItem(storageKey,id)}catch(_){}if(!window.google?.accounts?.oauth2)throw Error('Google認証を読み込めません。オンラインで再読み込みしてください');const c=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive',callback:async r=>{if(r.error){err(r.error);return}token=r.access_token;expires=Date.now()+Number(r.expires_in)*1000-30000;try{await refresh();$('setup').open=false}catch(e){err(e)}},error_callback:err});c.requestAccessToken({prompt:''})}catch(e){err(e)}}$('refresh').onclick=connect;$('logout').onclick=()=>{if(token&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(token,()=>{});token='';expires=0;ROOT=null;selectionRun++;folderByFile.clear();openGroupKey=null;trackDecisions.clear();groupsByKey.clear();groupForTrack.clear();$('trackGroups').replaceChildren();setSongFolderOptions([]);$('saveFolder').value=$('importFolder').value='';showSaveResult();stop();raw=null;notes=[];bars=1;sec=[0,4];beat=0;buildBars();$('tracks').replaceChildren(new Option('楽曲を選択',''));draw();status('ログアウトしました')};$('tracks').onchange=()=>openTrack($('tracks').value,false);
 async function save(evaluation){
   if(busy||!raw)return;
   busy=true;$('save').disabled=$('import').disabled=true;
@@ -605,7 +724,7 @@ async function save(evaluation){
     showSaveResult('共通試聴スタジオ / '+r.folderName+' に保存しました：'+r.name,r.id);
     if(!evaluation)$('importStatus').textContent='';
     try{
-      await refresh();$('tracks').value=r.id;
+      await refresh();$('tracks').value=r.id;syncTrackSelection(true);
       status('保存成功：'+r.name);
     }catch(_){
       status('Driveへの保存は完了しました。一覧を表示できないときは「接続・一覧を更新」を押してください。');
@@ -623,5 +742,5 @@ $('import').onclick=async()=>{
   try{load(JSON.parse($('json').value));await save(false)}
   catch(e){err(e);$('importStatus').textContent='読み込み失敗: '+(e.message||e)}
 };
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("main>section").forEach((s,i)=>s.hidden=i!==Number(b.dataset.tab));window.scrollTo(0,0)});window.addEventListener("resize",()=>{if(innerWidth>700)document.querySelectorAll("main>section").forEach(s=>s.hidden=false)});draw();status('Googleに接続してください');try{$('client').value='509884893675-uqf5u3rhiav5r16pbg8ach5b8eu03a5f.apps.googleusercontent.com'}catch(_){}if(!$('client').value)$('setup').open=true;if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>console.warn(e));
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showPanel(Number(b.dataset.tab)));window.addEventListener("resize",()=>{if(innerWidth>700)document.querySelectorAll("main>section").forEach(s=>s.hidden=false)});draw();status('Googleに接続してください');try{$('client').value='509884893675-uqf5u3rhiav5r16pbg8ach5b8eu03a5f.apps.googleusercontent.com'}catch(_){}if(!$('client').value)$('setup').open=true;if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>console.warn(e));
 </script><script src="https://accounts.google.com/gsi/client" async defer></script></body></html>
