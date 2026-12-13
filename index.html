@@ -16,7 +16,7 @@
 #barGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:154px;overflow:auto;padding:4px;margin:8px -4px}
 #barGrid button{min-height:44px;padding:6px}#barGrid button[aria-current="true"]{background:#4f46e5;border-color:#4f46e5;color:white}
 #playbackOptions label{margin:0}#playbackOptions input[type=number]{width:72px}
-#playHint{margin:5px 0}#position{font-variant-numeric:tabular-nums}</style></head><body><main><h1>🎵 soraoto Music Studio</h1><p class="muted">Ver.6.11 PWA · Google Drive 共通試聴室</p><section><h2>保存済み楽曲</h2><details id="setup"><summary>初回接続設定</summary><label>Google OAuth クライアント ID<input id="client" style="width:100%" placeholder="…apps.googleusercontent.com"></label><p class="muted">パスワード不要。Googleの認証画面で許可してください。</p></details><button id="logout">ログアウト</button><button id="refresh">接続・一覧を更新</button><select id="tracks" hidden aria-hidden="true"><option value="">楽曲を選択</option></select><details id="trackPicker"><summary id="trackPickerSummary">曲を選ぶ</summary><div id="trackGroups" aria-label="曲ごとの楽曲一覧"><p class="muted pickerHint">「接続・一覧を更新」で曲を表示します。</p></div></details><p id="status" role="status">接続準備中</p><p class="saveReceipt muted" data-save-result hidden></p></section><section><h2 id="title">楽曲未選択</h2><canvas id="roll" width="720" height="180"></canvas><p id="position">1小節 1拍</p><div class="row"><button class="primary" id="play" type="button" disabled>▶ 最初から再生</button><label><input type="checkbox" id="loop">ループ</label></div>
+#jsonDropZone{border:2px dashed #a6a8ce;border-radius:12px;padding:12px;margin-block:8px;background:#f8f8ff}#jsonDropZone.dragging{border-color:#5145cd;background:#eeecff}#jsonDropZone p{margin:0 0 6px}#filePreviewStatus{margin:0 0 8px}#playHint{margin:5px 0}#position{font-variant-numeric:tabular-nums}</style></head><body><main><h1>🎵 soraoto Music Studio</h1><p class="muted">Ver.6.12 PWA · Google Drive 共通試聴室</p><section><h2>保存済み楽曲</h2><details id="setup"><summary>初回接続設定</summary><label>Google OAuth クライアント ID<input id="client" style="width:100%" placeholder="…apps.googleusercontent.com"></label><p class="muted">パスワード不要。Googleの認証画面で許可してください。</p></details><button id="logout">ログアウト</button><button id="refresh">接続・一覧を更新</button><select id="tracks" hidden aria-hidden="true"><option value="">楽曲を選択</option></select><details id="trackPicker"><summary id="trackPickerSummary">曲を選ぶ</summary><div id="trackGroups" aria-label="曲ごとの楽曲一覧"><p class="muted pickerHint">「接続・一覧を更新」で曲を表示します。</p></div></details><p id="status" role="status">接続準備中</p><p class="saveReceipt muted" data-save-result hidden></p></section><section><h2 id="title">楽曲未選択</h2><p id="filePreviewStatus" class="muted" role="status" hidden></p><canvas id="roll" width="720" height="180"></canvas><p id="position">1小節 1拍</p><div class="row"><button class="primary" id="play" type="button" disabled>▶ 最初から再生</button><label><input type="checkbox" id="loop">ループ</label></div>
 <div class="row" id="playbackOptions">
 <label>小節タップ時 <select id="playMode"><option value="continue">ここから曲の最後まで</option><option value="single">この1小節だけ</option></select></label>
 <label><input type="checkbox" id="follow" checked>再生位置を追う</label>
@@ -24,7 +24,7 @@
 <p id="playHint" class="muted">小節番号を押すと、すぐ再生します。</p>
 <div id="barGrid" role="group" aria-label="再生する小節"></div>
 <details id="rangePanel"><summary>好きな範囲だけ聴く</summary>
-<div class="row" id="playbackRange"><label>開始小節 <input id="rangeStart" type="number" min="1" max="1" step="1" value="1"></label><label>終了小節 <input id="rangeEnd" type="number" min="1" max="1" step="1" value="1"></label><button id="playRange" type="button" disabled>▶ 範囲を再生</button></div><p id="rangeStatus" class="muted" role="status"></p></details><div class="row"><button data-d="-5">−5</button><button data-d="-1">▼</button><input id="bpm" type="number" min="20" max="400" value="120" aria-label="BPM"><button data-d="1">▲</button><button data-d="5">+5</button><button id="reset">原速</button></div><div id="instrumentSummary" class="muted" style="margin:12px 0"></div><details id="instrumentDetails"><summary>詳細な楽器設定・パート切替</summary><div class="row"><button id="autoInst">おすすめ設定に戻す</button><button id="allParts">全パートON</button></div><div id="parts"></div></details><p class="muted">サンプリング音源（未対応楽器は代替音色）・4/4拍子。テンポ変化のある曲は、再生位置の横に現在のBPMを表示します。</p></section><section><h2>評価・採用</h2><label>評価 <select id="rating"><option value="">未評価</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>状態 <select id="decision"><option>検討中</option><option>暫定採用</option><option>採用</option><option>不採用</option></select></label><textarea id="comment" placeholder="感想・小節番号など"></textarea><label for="saveFolder">曲フォルダ <input class="folderName" id="saveFolder" list="saveFolders" placeholder="空欄なら曲名" autocomplete="off"></label><datalist id="saveFolders"></datalist><p class="muted">「共通試聴スタジオ」に保存。同じ名前の曲フォルダがあれば使い、なければ作成します。</p><button class="primary" id="save">評価とJSONをDriveに保存</button><p class="saveReceipt" role="status" data-save-result hidden></p></section><section><h2>新曲JSON</h2><textarea id="json" placeholder="JSONを貼り付け"></textarea><label for="importFolder">曲フォルダ <input class="folderName" id="importFolder" list="importFolders" placeholder="空欄なら曲名" autocomplete="off"></label><datalist id="importFolders"></datalist><p class="muted">曲名を変えた試作も、同じフォルダ名を選べばまとめられます。</p><button id="import">読み込み・自動保存</button><p id="importStatus" role="status"></p><p class="saveReceipt" role="status" data-save-result hidden></p></section><details><summary>音源ライセンス・出典</summary><pre style="white-space:pre-wrap">Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+<div class="row" id="playbackRange"><label>開始小節 <input id="rangeStart" type="number" min="1" max="1" step="1" value="1"></label><label>終了小節 <input id="rangeEnd" type="number" min="1" max="1" step="1" value="1"></label><button id="playRange" type="button" disabled>▶ 範囲を再生</button></div><p id="rangeStatus" class="muted" role="status"></p></details><div class="row"><button data-d="-5">−5</button><button data-d="-1">▼</button><input id="bpm" type="number" min="20" max="400" value="120" aria-label="BPM"><button data-d="1">▲</button><button data-d="5">+5</button><button id="reset">原速</button></div><div id="instrumentSummary" class="muted" style="margin:12px 0"></div><details id="instrumentDetails"><summary>詳細な楽器設定・パート切替</summary><div class="row"><button id="autoInst">おすすめ設定に戻す</button><button id="allParts">全パートON</button></div><div id="parts"></div></details><p class="muted">サンプリング音源（未対応楽器は代替音色）・4/4拍子。テンポ変化のある曲は、再生位置の横に現在のBPMを表示します。</p></section><section><h2>評価・採用</h2><label>評価 <select id="rating"><option value="">未評価</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>状態 <select id="decision"><option>検討中</option><option>暫定採用</option><option>採用</option><option>不採用</option></select></label><textarea id="comment" placeholder="感想・小節番号など"></textarea><label for="saveFolder">曲フォルダ <input class="folderName" id="saveFolder" list="saveFolders" placeholder="空欄なら曲名" autocomplete="off"></label><datalist id="saveFolders"></datalist><p class="muted">「共通試聴スタジオ」に保存。同じ名前の曲フォルダがあれば使い、なければ作成します。</p><button class="primary" id="save">評価とJSONをDriveに保存</button><p class="saveReceipt" role="status" data-save-result hidden></p></section><section><h2>新曲JSON</h2><div id="jsonDropZone"><p>楽曲JSONをここにドロップ</p><button type="button" id="chooseJsonFile">ファイルを選ぶ</button><input type="file" id="jsonFileInput" accept=".json,.txt,application/json" hidden></div><textarea id="json" placeholder="JSONを貼り付け"></textarea><label for="importFolder">曲フォルダ <input class="folderName" id="importFolder" list="importFolders" placeholder="空欄なら曲名" autocomplete="off"></label><datalist id="importFolders"></datalist><p class="muted">曲名を変えた試作も、同じフォルダ名を選べばまとめられます。</p><button id="import">読み込み・自動保存</button><p id="importStatus" role="status"></p><p class="saveReceipt" role="status" data-save-result hidden></p></section><details><summary>音源ライセンス・出典</summary><pre style="white-space:pre-wrap">Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: timgm6mb
 Source: https://github.com/musescore/musescore-old/commit/90c33ef9d87b3f5ff92efd3b07d89eb455fb1fef
 
@@ -509,7 +509,7 @@ function tempoMap(){const p=Number(raw?.ppq||raw?.ticks_per_beat||960);const par
 function rateAt(b){const m=tempoMap();let v=m[0][1];for(const x of m){if(x[0]>b)break;v=x[1]}return Math.max(20,Math.min(400,v*tempo()/m[0][1]))}
 function secondsBetween(a,b){let t=0;for(const [x] of tempoMap()){if(x>a&&x<b){t+=(x-a)*60/rateAt(a);a=x}}return t+(b-a)*60/rateAt(a)}
 function advanceBeat(a,dt){for(const [x] of tempoMap()){if(x<=a)continue;const t=(x-a)*60/rateAt(a);if(dt<t)return a+dt*rateAt(a)/60;dt-=t;a=x}return a+dt*rateAt(a)/60}
-function load(o,id){const parsed=normalize(o),a=parsed.notes;if(!Number.isFinite(Number(o.bpm))||Number(o.bpm)<20||Number(o.bpm)>400)throw Error('BPMが不正です');stop();showSaveResult();raw=o;keys=parsed.names;defaults=parsed.instruments;enabled=keys.map(()=>true);buildParts(o);sourceId=id||null;$('saveFolder').value=folderSuggestion(o,sourceId);notes=a;bars=Math.max(1,Math.ceil(Number(o.totalBars||o.total_bars)||1),Math.ceil(Math.max(...a.map(n=>n.t+n.d))/4));sec=[0,bars*4];beat=0;$('title').textContent=(o.title||o.track_id||o.id||'新曲')+(o.version?' · '+o.version:'');$('trackPickerSummary').textContent='曲を選ぶ：'+(o.title||o.track_id||o.id||'新曲');$('bpm').value=o.selected_bpm||tempoMap()[0][1];$('rating').value=o.evaluation?.rating||'';$('decision').value=o.evaluation?.decision||'検討中';$('comment').value=o.evaluation?.comment||'';buildBars();draw()}
+function load(o,id){const parsed=normalize(o),a=parsed.notes;if(!Number.isFinite(Number(o.bpm))||Number(o.bpm)<20||Number(o.bpm)>400)throw Error('BPMが不正です');stop();showSaveResult();$('filePreviewStatus').hidden=true;raw=o;keys=parsed.names;defaults=parsed.instruments;enabled=keys.map(()=>true);buildParts(o);sourceId=id||null;$('saveFolder').value=folderSuggestion(o,sourceId);notes=a;bars=Math.max(1,Math.ceil(Number(o.totalBars||o.total_bars)||1),Math.ceil(Math.max(...a.map(n=>n.t+n.d))/4));sec=[0,bars*4];beat=0;$('title').textContent=(o.title||o.track_id||o.id||'新曲')+(o.version?' · '+o.version:'');$('trackPickerSummary').textContent='曲を選ぶ：'+(o.title||o.track_id||o.id||'新曲');$('bpm').value=o.selected_bpm||tempoMap()[0][1];$('rating').value=o.evaluation?.rating||'';$('decision').value=o.evaluation?.decision||'検討中';$('comment').value=o.evaluation?.comment||'';buildBars();draw()}
 function buildBars(){
   const grid=$('barGrid');grid.replaceChildren();grid.scrollTop=0;activeBar=0;
   $('play').disabled=!raw;$('playRange').disabled=!raw;
@@ -631,7 +631,7 @@ function songVersionStem(name){
 function namedVersionStem(name,known){
   const separator=/[\s　_・·｜|:：\-－–—（(【\[]+/gu;
   const versionLead=/^(?:(?:[A-ZＡ-Ｚ]メロ|ラスサビ|サビ|イントロ|前奏|冒頭|間奏|アウトロ|後奏|主旋律|メロディ|伴奏|リズム|音域|音価|強弱|音色|ペダル|ミックス|アレンジ|全体|フル尺|音質|演奏|ピアノ)(?:前半|後半)?[\s　_・·｜|:：\-－–—]*)?(?:比較|試聴|試作|デモ|改稿|テスト|バリエーション)/iu;
-  const sectionLead=/^(?:[A-ZＡ-Ｚ]メロ|ラスサビ|サビ|イントロ|前奏|冒頭|間奏|アウトロ|後奏|大サビ)(?=$|[\s　_・·｜|:：\-－–—（(【\[]|(?:前半|後半|[A-ZＡ-Ｚ]案|[0-9０-９]+案|修正|差し替え))/iu;
+  const sectionLead=/^(?:[A-ZＡ-Ｚ]メロ|ラスサビ|サビ|イントロ|前奏|冒頭|間奏|アウトロ|後奏|大サビ)(?=$|[\s　_・·｜|:：\-－–—（(【\[]|(?:前半|後半|全体|[A-ZＡ-Ｚ]案|[0-9０-９]+案|修正|差し替え))/iu;
   let stem='';
   for(const m of name.matchAll(separator)){
     const base=name.slice(0,m.index).trim(), suffix=name.slice(m.index+m[0].length);
@@ -773,7 +773,7 @@ async function refresh(){
   if(rows.some(r=>r.id===selected))$('tracks').value=selected;
   buildTrackGroups(rows);status(groupsByKey.size+'曲 · '+rows.length+'バージョン');
 }
-async function connect(){try{if(token&&Date.now()<expires){await refresh();return}const id=$('client').value.trim();if(!id.endsWith('.apps.googleusercontent.com'))throw Error('初回接続設定にOAuthクライアントIDを入力してください');try{localStorage.setItem(storageKey,id)}catch(_){}if(!window.google?.accounts?.oauth2)throw Error('Google認証を読み込めません。オンラインで再読み込みしてください');const c=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive',callback:async r=>{if(r.error){err(r.error);return}token=r.access_token;expires=Date.now()+Number(r.expires_in)*1000-30000;try{await refresh();$('setup').open=false}catch(e){err(e)}},error_callback:err});c.requestAccessToken({prompt:''})}catch(e){err(e)}}$('refresh').onclick=connect;$('logout').onclick=()=>{if(token&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(token,()=>{});token='';expires=0;ROOT=null;selectionRun++;folderByFile.clear();openGroupKey=null;trackDecisions.clear();groupsByKey.clear();groupForTrack.clear();closeTrackPicker();$('trackPickerSummary').textContent='曲を選ぶ';$('trackGroups').replaceChildren();const hint=document.createElement('p');hint.className='muted pickerHint';hint.textContent='「接続・一覧を更新」で曲を表示します。';$('trackGroups').append(hint);setSongFolderOptions([]);$('saveFolder').value=$('importFolder').value='';showSaveResult();stop();raw=null;notes=[];bars=1;sec=[0,4];beat=0;buildBars();$('tracks').replaceChildren(new Option('楽曲を選択',''));draw();status('ログアウトしました')};$('tracks').onchange=()=>openTrack($('tracks').value,false);
+async function connect(){try{if(token&&Date.now()<expires){await refresh();return}const id=$('client').value.trim();if(!id.endsWith('.apps.googleusercontent.com'))throw Error('初回接続設定にOAuthクライアントIDを入力してください');try{localStorage.setItem(storageKey,id)}catch(_){}if(!window.google?.accounts?.oauth2)throw Error('Google認証を読み込めません。オンラインで再読み込みしてください');const c=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive',callback:async r=>{if(r.error){err(r.error);return}token=r.access_token;expires=Date.now()+Number(r.expires_in)*1000-30000;try{await refresh();$('setup').open=false}catch(e){err(e)}},error_callback:err});c.requestAccessToken({prompt:''})}catch(e){err(e)}}$('refresh').onclick=connect;$('logout').onclick=()=>{if(token&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(token,()=>{});token='';expires=0;ROOT=null;selectionRun++;folderByFile.clear();openGroupKey=null;trackDecisions.clear();groupsByKey.clear();groupForTrack.clear();closeTrackPicker();$('trackPickerSummary').textContent='曲を選ぶ';$('trackGroups').replaceChildren();const hint=document.createElement('p');hint.className='muted pickerHint';hint.textContent='「接続・一覧を更新」で曲を表示します。';$('trackGroups').append(hint);setSongFolderOptions([]);$('saveFolder').value=$('importFolder').value='';showSaveResult();$('filePreviewStatus').hidden=true;stop();raw=null;notes=[];bars=1;sec=[0,4];beat=0;buildBars();$('tracks').replaceChildren(new Option('楽曲を選択',''));draw();status('ログアウトしました')};$('tracks').onchange=()=>openTrack($('tracks').value,false);
 async function save(evaluation){
   if(busy||!raw)return;
   busy=true;$('save').disabled=$('import').disabled=true;
@@ -784,7 +784,7 @@ async function save(evaluation){
     const field=$(evaluation?'saveFolder':'importFolder');
     const r=await rpc('saveTrack',data,field.value.trim()||folderSuggestion(raw,sourceId));
     if(!r?.id)throw Error('Driveの保存結果を確認できません。再試行する前にDriveをご確認ください。');
-    sourceId=r.id;$('saveFolder').value=r.folderName;if(!evaluation)field.value='';
+    sourceId=r.id;$('filePreviewStatus').hidden=true;$('saveFolder').value=r.folderName;if(!evaluation)field.value='';
     showSaveResult('共通試聴スタジオ / '+r.folderName+' に保存しました：'+r.name,r.id);
     if(!evaluation)$('importStatus').textContent='';
     try{
@@ -799,9 +799,54 @@ async function save(evaluation){
     if(!evaluation)$('importStatus').textContent='曲は読み込みました。';
   }finally{busy=false;$('save').disabled=$('import').disabled=false}
 }
+let fileReadRun=0;
+async function previewFiles(files){
+  const run=++fileReadRun, currentSelection=selectionRun, oldText=$('json').value;
+  const hint=$('importStatus');
+  if(busy){hint.textContent='保存が終わってからファイルを読み込んでください。';return}
+  if(files.length!==1){
+    hint.textContent='ファイルは1つずつ読み込んでください。';
+    if(innerWidth<=700)showPanel(3);
+    return;
+  }
+  const file=files[0];
+  try{
+    if(!/\.(?:json|txt)$/i.test(file.name)&&file.type!=='application/json')throw Error('楽曲のJSONファイルを選んでください。');
+    if(file.size>10*1024*1024)throw Error('10 MB以下の楽曲JSONを選んでください。');
+    const text=(await file.text()).replace(/^\uFEFF/,'');
+    if(run!==fileReadRun||currentSelection!==selectionRun||oldText!==$('json').value||busy)return;
+    const data=JSON.parse(text);
+    if(!data||typeof data!=='object'||Array.isArray(data))throw Error('対応する楽曲JSONではありません。');
+    load(data);
+    selectionRun++;$('tracks').value='';syncTrackSelection();closeTrackPicker();
+    $('json').value=text;hint.textContent='読み込み済み：'+file.name+'（Drive未保存）';
+    const p=$('filePreviewStatus');p.textContent='ファイルを試聴用に読み込みました。Driveにはまだ保存していません。';p.hidden=false;
+    if(innerWidth<=700)showPanel(1);
+  }catch(e){
+    if(run!==fileReadRun||currentSelection!==selectionRun)return;
+    const detail=e instanceof SyntaxError?'JSONとして読めませんでした。':(e.message||String(e));
+    hint.textContent='読み込み失敗：'+detail;
+    if(innerWidth<=700)showPanel(3);
+  }
+}
+const dropZone=$('jsonDropZone'),pick=$('jsonFileInput');
+$('chooseJsonFile').onclick=()=>pick.click();
+pick.onchange=()=>{const files=Array.from(pick.files||[]);pick.value='';if(files.length)previewFiles(files)};
+dropZone.addEventListener('dragleave',event=>{if(!dropZone.contains(event.relatedTarget))dropZone.classList.remove('dragging')});
+document.addEventListener('dragover',event=>{
+  if(!Array.from(event.dataTransfer?.types||[]).includes('Files'))return;
+  event.preventDefault();event.dataTransfer.dropEffect='copy';
+  dropZone.classList.toggle('dragging',dropZone.contains(event.target));
+});
+document.addEventListener('drop',event=>{
+  const files=Array.from(event.dataTransfer?.files||[]);
+  if(!files.length)return;
+  event.preventDefault();dropZone.classList.remove('dragging');previewFiles(files);
+});
 $('save').onclick=()=>save(true);
 $('import').onclick=async()=>{
   if(busy)return;
+  fileReadRun++;
   showSaveResult();$('importStatus').textContent='読み込み中…';
   try{load(JSON.parse($('json').value));await save(false)}
   catch(e){err(e);$('importStatus').textContent='読み込み失敗: '+(e.message||e)}
