@@ -16,7 +16,7 @@
 #barGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:154px;overflow:auto;padding:4px;margin:8px -4px}
 #barGrid button{min-height:44px;padding:6px}#barGrid button[aria-current="true"]{background:#4f46e5;border-color:#4f46e5;color:white}
 #playbackOptions label{margin:0}#playbackOptions input[type=number]{width:72px}
-#playHint{margin:5px 0}#position{font-variant-numeric:tabular-nums}</style></head><body><main><h1>🎵 soraoto Music Studio</h1><p class="muted">Ver.6.9 PWA · Google Drive 共通試聴室</p><section><h2>保存済み楽曲</h2><details id="setup"><summary>初回接続設定</summary><label>Google OAuth クライアント ID<input id="client" style="width:100%" placeholder="…apps.googleusercontent.com"></label><p class="muted">パスワード不要。Googleの認証画面で許可してください。</p></details><button id="logout">ログアウト</button><button id="refresh">接続・一覧を更新</button><select id="tracks" hidden aria-hidden="true"><option value="">楽曲を選択</option></select><details id="trackPicker"><summary id="trackPickerSummary">曲を選ぶ</summary><div id="trackGroups" aria-label="曲ごとの楽曲一覧"><p class="muted pickerHint">「接続・一覧を更新」で曲を表示します。</p></div></details><p id="status" role="status">接続準備中</p><p class="saveReceipt muted" data-save-result hidden></p></section><section><h2 id="title">楽曲未選択</h2><canvas id="roll" width="720" height="180"></canvas><p id="position">1小節 1拍</p><div class="row"><button class="primary" id="play" type="button" disabled>▶ 最初から再生</button><label><input type="checkbox" id="loop">ループ</label></div>
+#playHint{margin:5px 0}#position{font-variant-numeric:tabular-nums}</style></head><body><main><h1>🎵 soraoto Music Studio</h1><p class="muted">Ver.6.10 PWA · Google Drive 共通試聴室</p><section><h2>保存済み楽曲</h2><details id="setup"><summary>初回接続設定</summary><label>Google OAuth クライアント ID<input id="client" style="width:100%" placeholder="…apps.googleusercontent.com"></label><p class="muted">パスワード不要。Googleの認証画面で許可してください。</p></details><button id="logout">ログアウト</button><button id="refresh">接続・一覧を更新</button><select id="tracks" hidden aria-hidden="true"><option value="">楽曲を選択</option></select><details id="trackPicker"><summary id="trackPickerSummary">曲を選ぶ</summary><div id="trackGroups" aria-label="曲ごとの楽曲一覧"><p class="muted pickerHint">「接続・一覧を更新」で曲を表示します。</p></div></details><p id="status" role="status">接続準備中</p><p class="saveReceipt muted" data-save-result hidden></p></section><section><h2 id="title">楽曲未選択</h2><canvas id="roll" width="720" height="180"></canvas><p id="position">1小節 1拍</p><div class="row"><button class="primary" id="play" type="button" disabled>▶ 最初から再生</button><label><input type="checkbox" id="loop">ループ</label></div>
 <div class="row" id="playbackOptions">
 <label>小節タップ時 <select id="playMode"><option value="continue">ここから曲の最後まで</option><option value="single">この1小節だけ</option></select></label>
 <label><input type="checkbox" id="follow" checked>再生位置を追う</label>
@@ -628,6 +628,16 @@ function songVersionStem(name){
   const numbered=name.match(/^(.+?)[\s　_・·｜|:：\-－–—]+(?:rev(?:ision)?[.\s_-]*[0-9０-９]+|v[0-9０-９]+(?:[._][0-9０-９]+)?|[abjc][0-9０-９]{2,})(?![A-Za-z0-9０-９])/iu);
   return numbered?numbered[1].trim():'';
 }
+function namedVersionStem(name,known){
+  const separator=/[\s　_・·｜|:：\-－–—（(【\[]+/gu;
+  const versionLead=/^(?:(?:[A-ZＡ-Ｚ]メロ|ラスサビ|サビ|イントロ|前奏|冒頭|間奏|アウトロ|後奏|主旋律|メロディ|伴奏|リズム|音域|音価|強弱|音色|ペダル|ミックス|アレンジ|全体|フル尺|音質|演奏|ピアノ)(?:前半|後半)?[\s　_・·｜|:：\-－–—]*)?(?:比較|試聴|試作|デモ|改稿|テスト|バリエーション)/iu;
+  let stem='';
+  for(const m of name.matchAll(separator)){
+    const base=name.slice(0,m.index).trim(), suffix=name.slice(m.index+m[0].length);
+    if(known.has(base)&&versionLead.test(suffix))stem=base;
+  }
+  return stem;
+}
 function trackDisplayFamilies(rows){
   const labels=new Map(), known=new Set(), candidates=new Map();
   for(const r of rows){
@@ -641,8 +651,8 @@ function trackDisplayFamilies(rows){
   }
   const stems=new Set([...candidates].filter(([stem,names])=>known.has(stem)||names.size>=2).map(([stem])=>stem));
   return new Map([...labels].map(([id,name])=>{
-    const stem=songVersionStem(name);
-    return [id,stems.has(stem)?{name:stem,aliased:true}:{name,aliased:false}];
+    const stem=songVersionStem(name), alias=stems.has(stem)?stem:namedVersionStem(name,known);
+    return [id,alias?{name:alias,aliased:true}:{name,aliased:false}];
   }));
 }
 function variantName(r,g){
