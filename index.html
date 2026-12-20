@@ -24,7 +24,7 @@
 #barGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:154px;overflow:auto;padding:4px;margin:8px -4px}
 #barGrid button{min-height:44px;padding:6px}#barGrid button[aria-current="true"]{background:#4f46e5;border-color:#4f46e5;color:white}
 #playbackOptions label{margin:0}#playbackOptions input[type=number]{width:72px}
-#jsonDropZone{border:2px dashed #a6a8ce;border-radius:12px;padding:12px;margin-block:8px;background:#f8f8ff}#jsonDropZone.dragging{border-color:#5145cd;background:#eeecff}#jsonDropZone p{margin:0 0 6px}#filePreviewStatus{margin:0 0 8px}#playHint{margin:5px 0}#position{font-variant-numeric:tabular-nums}</style></head><body><main><h1>🎵 soraoto Music Studio</h1><p class="muted">Ver.6.16 PWA · Google Drive 共通試聴室</p><section><h2>保存済み楽曲</h2><details id="setup"><summary>初回接続設定</summary><label>Google OAuth クライアント ID<input id="client" style="width:100%" placeholder="…apps.googleusercontent.com"></label><p class="muted">パスワード不要。Googleの認証画面で許可してください。</p></details><button id="logout">ログアウト</button><button id="refresh">接続・一覧を更新</button><select id="tracks" hidden aria-hidden="true"><option value="">楽曲を選択</option></select><details id="trackPicker"><summary id="trackPickerSummary">曲を選ぶ</summary><div id="trackGroups" aria-label="曲ごとの楽曲一覧"><p class="muted pickerHint">「接続・一覧を更新」で曲を表示します。</p></div></details><p id="status" role="status">接続準備中</p><p class="saveReceipt muted" data-save-result hidden></p></section><section><h2 id="title">楽曲未選択</h2><p id="filePreviewStatus" class="muted" role="status" hidden></p><canvas id="roll" width="720" height="180"></canvas><p id="position">1小節 1拍</p><div class="row"><button class="primary" id="play" type="button" disabled>▶ 最初から再生</button><label><input type="checkbox" id="loop">ループ</label></div>
+#jsonDropZone{border:2px dashed #a6a8ce;border-radius:12px;padding:12px;margin-block:8px;background:#f8f8ff}#jsonDropZone.dragging{border-color:#5145cd;background:#eeecff}#jsonDropZone p{margin:0 0 6px}#filePreviewStatus{margin:0 0 8px}#playHint{margin:5px 0}#position{font-variant-numeric:tabular-nums}</style></head><body><main><h1>🎵 soraoto Music Studio</h1><p class="muted">Ver.6.17 PWA · Google Drive 共通試聴室</p><section><h2>保存済み楽曲</h2><details id="setup"><summary>初回接続設定</summary><label>Google OAuth クライアント ID<input id="client" style="width:100%" placeholder="…apps.googleusercontent.com"></label><p class="muted">パスワード不要。Googleの認証画面で許可してください。</p></details><button id="logout">ログアウト</button><button id="refresh">接続・一覧を更新</button><select id="tracks" hidden aria-hidden="true"><option value="">楽曲を選択</option></select><details id="trackPicker"><summary id="trackPickerSummary">曲を選ぶ</summary><div id="trackGroups" aria-label="曲ごとの楽曲一覧"><p class="muted pickerHint">「接続・一覧を更新」で曲を表示します。</p></div></details><p id="status" role="status">接続準備中</p><p class="saveReceipt muted" data-save-result hidden></p></section><section><h2 id="title">楽曲未選択</h2><p id="filePreviewStatus" class="muted" role="status" hidden></p><canvas id="roll" width="720" height="180"></canvas><p id="position">1小節 1拍</p><div class="row"><button class="primary" id="play" type="button" disabled>▶ 最初から再生</button><label><input type="checkbox" id="loop">ループ</label></div>
 <div class="row" id="playbackOptions">
 <label>小節タップ時 <select id="playMode"><option value="continue">ここから曲の最後まで</option><option value="single">この1小節だけ</option></select></label>
 <label><input type="checkbox" id="follow" checked>再生位置を追う</label>
@@ -728,7 +728,7 @@ function registeredSongRoot(name,known){
   }
   return root===name?'':root;
 }
-function trackDisplayFamilies(rows){
+function legacyTrackDisplayFamilies(rows){
   const labels=new Map(), known=new Set(), candidates=new Map();
   for(const r of rows){
     const title=displayFamilyTitle(r), folder=folderByFile.get(r.id);
@@ -745,6 +745,52 @@ function trackDisplayFamilies(rows){
     const alias=registeredSongRoot(candidate,known)||(candidate!==name?candidate:'');
     return [id,alias?{name:alias,aliased:true}:{name,aliased:false}];
   }));
+}
+
+function groupLabel(value){
+  return String(value||'').normalize('NFC').trim().replace(/[\s　]+/gu,' ');
+}
+function spaceTitlePrefixes(name){
+  const bases=[];
+  for(let i=name.indexOf(' ');i!==-1;i=name.indexOf(' ',i+1))bases.push(name.slice(0,i));
+  return bases;
+}
+function trackDisplayFamilies(rows){
+  const legacy=legacyTrackDisplayFamilies(rows), names=new Map(), shared=new Map(), explicit=new Set();
+  const register=value=>{const key=groupLabel(value);if(key&&!names.has(key))names.set(key,String(value).normalize('NFC').trim());};
+  for(const r of rows){
+    register(legacy.get(r.id).name);
+    if(typeof r.song_title==='string'&&groupLabel(r.song_title)){
+      register(r.song_title);explicit.add(groupLabel(r.song_title));
+    }
+  }
+  for(const folder of songFolderNames)register(folder);
+  for(const [name] of names)for(const p of spaceTitlePrefixes(name)){
+    if(!shared.has(p))shared.set(p,new Set());
+    shared.get(p).add(name);
+  }
+  function familyName(key){
+    if(explicit.has(key))return key;
+    const prefixes=spaceTitlePrefixes(key);
+    const known=[...prefixes].reverse().find(p=>names.has(p));
+    if(known)return known;
+    // Existing Japanese catalog titles precede the first blank, even when only
+    // variant folders exist (e.g. 風を駆ける AC02 / 風を駆ける 序章 B).
+    // Require two distinct titles so a standalone title is not truncated.
+    const first=prefixes[0];
+    if(first&&/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(first)&&shared.get(first)?.size>=2)return first;
+    // For unregistered multi-word titles, a shared multi-word prefix avoids
+    // treating two unrelated titles such as "Moon River" and "Moon Valley" as one.
+    return [...prefixes].reverse().find(p=>p.includes(' ')&&shared.get(p)?.size>=2)||key;
+  }
+  return new Map(rows.map(r=>{
+    const before=legacy.get(r.id), raw=typeof r.song_title==='string'?groupLabel(r.song_title):'';
+    const key=raw||familyName(groupLabel(before.name)), name=names.get(key)||key;
+    return [r.id,{name,aliased:before.aliased||name!==before.name,legacyName:before.name}];
+  }));
+}
+function trackIsPaused(family){
+  return pausedSongs.has(family.name)||pausedSongs.has(family.legacyName);
 }
 function variantName(r,g){
   if(g.aliasIds.has(r.id)){
@@ -844,7 +890,7 @@ function buildTrackGroups(rows){
   const out=document.createDocumentFragment(), families=trackDisplayFamilies(rows);
   for(const r of rows){
     const {name,aliased}=families.get(r.id),key=name;
-    if(pausedSongs.has(key))continue;
+    if(trackIsPaused(families.get(r.id)))continue;
     let g=groupsByKey.get(key);
     if(!g){
       const detail=document.createElement('details');detail.className='songGroup';detail.setAttribute('name','song-groups');
@@ -914,7 +960,7 @@ async function refresh(){
   const selected=$('tracks').value,rows=await rpc('listTracks');
   $('tracks').replaceChildren(new Option('楽曲を選択',''));
   const families=trackDisplayFamilies(rows);
-  const active=rows.filter(r=>!pausedSongs.has(families.get(r.id).name));
+  const active=rows.filter(r=>!trackIsPaused(families.get(r.id)));
   for(const r of active)$('tracks').add(new Option(r.title||r.name,r.id));
   if(active.some(r=>r.id===selected))$('tracks').value=selected;
   buildTrackGroups(rows);status(groupsByKey.size+'曲 · '+active.length+'バージョン'+(pausedSongs.size?'（保留 '+pausedSongs.size+'曲）':''));
